@@ -1,0 +1,281 @@
+/* OTP Generator extension popup: the same design system as otpgenerator.com (Aurora palette, Geist, hero + tool card +
+   dark code display). Light and dark follow the system setting. Fonts are bundled (no network). */
+@import "./tokens.css";
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* Fixed width sizes the Chrome popup; max-width lets it shrink in narrower panels (Firefox overflow menu).
+   Browsers cap popups at 600 px: the page stops there and only the code list scrolls, so the key field stays in view. */
+body { width: 380px; max-width: 100%; max-height: 600px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+a { color: var(--brand-ink); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hero :focus-visible { outline-color: #fff; }
+[hidden] { display: none !important; }
+.help, .msg, .tagline, .safe, .step-title { text-wrap: pretty; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- hero (always dark, like the site) ---------- */
+.hero { flex: none; position: relative; isolation: isolate; overflow: hidden; padding: 14px 16px 40px; color: #fff;
+  background: radial-gradient(120% 90% at 50% -10%, var(--hero-3) 0%, var(--hero-2) 38%, var(--hero) 75%); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35;
+  background-image: linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px);
+  background-size: 28px 28px; mask-image: linear-gradient(to bottom, #000, transparent 85%); }
+/* In dark mode the hero fades into the page instead of ending in a hard line beside the card. */
+@media (prefers-color-scheme: dark) {
+  .hero::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
+}
+.aurora { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.aurora i { position: absolute; border-radius: 999px; mix-blend-mode: screen; }
+.aurora .a1 { width: 300px; height: 300px; left: -120px; top: -150px; background: radial-gradient(closest-side, color-mix(in oklab, var(--c1) 75%, transparent), transparent); }
+.aurora .a2 { width: 280px; height: 280px; right: -110px; top: -120px; background: radial-gradient(closest-side, color-mix(in oklab, var(--c2) 70%, transparent), transparent); }
+.aurora .a3 { width: 260px; height: 260px; left: 35%; bottom: -190px; background: radial-gradient(closest-side, color-mix(in oklab, var(--c3) 55%, transparent), transparent); }
+.hero-row { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-size: 17px; letter-spacing: -.02em; border-radius: 8px; }
+.brand img { border-radius: 7px; box-shadow: 0 6px 16px -6px var(--c1); }
+.brand span { font-weight: 500; color: rgb(255 255 255 / .74); }
+.brand b { font-weight: 700; color: #fff; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fff;
+  border: 1px solid rgb(255 255 255 / .16); background: rgb(255 255 255 / .08); backdrop-filter: blur(8px); }
+.badge svg { width: 12px; height: 12px; color: #34d399; }
+.hero-acts { display: flex; align-items: center; gap: 8px; }
+.hero-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 9px; cursor: pointer; color: #fff;
+  border: 1px solid rgb(255 255 255 / .16); background: rgb(255 255 255 / .08); backdrop-filter: blur(8px); transition: background-color .2s; }
+.hero-btn svg { width: 16px; height: 16px; }
+.hero-btn:hover { background: rgb(255 255 255 / .18); }
+.tagline { margin: 10px 0 0; font-size: 13px; font-weight: 400; letter-spacing: 0; color: rgb(255 255 255 / .74); }
+
+/* ---------- tool card ---------- */
+/* overflow-y: only scrolls when text is enlarged or spaced out (WCAG 1.4.12), instead of spilling over the footer. */
+.tool { position: relative; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  margin: -26px 12px 0; padding: 12px; border-radius: 20px; background: var(--tool-bg);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 22px 40px -22px rgb(3 5 20 / .55), 0 12px 26px -16px color-mix(in oklab, var(--c1) 45%, transparent); }
+@media (prefers-color-scheme: light) { .tool { box-shadow: 0 0 0 1px var(--line), 0 18px 34px -24px rgb(3 5 20 / .45), 0 12px 26px -18px color-mix(in oklab, var(--c1) 45%, transparent); } }
+/* The site's moving gradient edge around the tool. */
+.tool::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--beam), transparent 0deg 200deg, var(--c3) 250deg, var(--c1) 290deg, var(--c2) 330deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin 6s linear infinite; }
+@keyframes beam-spin { to { --beam: 360deg; } }
+.tool > * { flex: none; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s; }
+.seg button svg { width: 15px; height: 15px; }
+.seg button:hover { color: var(--fg); }
+/* The chosen tab has a 2 px brand border (not only a lighter fill), so it stands out by 3:1 and in high-contrast mode. */
+.seg button[aria-selected="true"] { color: var(--fg); background: var(--seg-on); border-color: var(--input-hero-line); box-shadow: 0 1px 2px rgb(10 14 39 / .08), 0 4px 14px -6px color-mix(in oklab, var(--c1) 45%, transparent); }
+.seg button[aria-selected="true"] svg { color: var(--brand); }
+@media (prefers-color-scheme: dark) { .seg button[aria-selected="true"] svg { color: var(--input-hero-line); } }
+
+.panel { margin-top: 2px; }
+.step-title { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 14.5px; font-weight: 600; line-height: 1.3; color: var(--fg); letter-spacing: -.01em; }
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; flex: none; color: #fff; font: 700 11.5px/1 var(--mono);
+  background-image: linear-gradient(135deg, var(--btn-1), var(--btn-2)); box-shadow: 0 6px 14px -6px color-mix(in oklab, var(--c1) 80%, transparent); }
+
+.btn-primary { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; padding: 0 16px;
+  border: 0; border-radius: 14px; cursor: pointer; color: #fff; font-weight: 600; font-size: 14px; letter-spacing: -.01em;
+  background-image: linear-gradient(135deg, var(--btn-1), var(--btn-2));
+  box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--c1) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / .28);
+  transition: transform .15s ease, box-shadow .25s ease; }
+.btn-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / .35) 50%, transparent 75%); transform: translateX(-130%); transition: transform .7s ease; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -12px color-mix(in oklab, var(--c2) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / .3); }
+.btn-primary:hover::after { transform: translateX(130%); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary[aria-busy="true"] { cursor: progress; opacity: .85; }
+.btn-primary[aria-busy="true"] svg { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.btn-primary.small { width: auto; height: 38px; padding: 0 14px; border-radius: 11px; font-size: 13px; box-shadow: 0 8px 18px -10px color-mix(in oklab, var(--c1) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / .28); }
+/* Like the site: in dark mode the gradient buttons get a light edge. */
+@media (prefers-color-scheme: dark) {
+  .btn-primary, .btn-primary.small, .btn-primary:hover { box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--c1) 85%, transparent), inset 0 0 0 1px rgb(255 255 255 / .45); }
+}
+
+.input-hero { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 6px 0 12px; border: 2px solid var(--input-hero-line); border-radius: 15px; background: var(--well); transition: box-shadow .2s; }
+.input-hero > svg { width: 18px; height: 18px; color: var(--brand); }
+@media (prefers-color-scheme: dark) { .input-hero > svg { color: var(--input-hero-line); } }
+/* Focus: a solid ring (3:1 or more, kept in high-contrast mode) plus the site's soft halo. */
+.input-hero:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 24%, transparent); }
+.input-hero:has(input[aria-invalid="true"]) { border-color: var(--err); }
+.input-hero input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--fg); font: 600 14px var(--mono); letter-spacing: .04em; }
+.input-hero input::placeholder { color: var(--muted); font: 400 13px var(--sans); letter-spacing: 0; }
+
+.help { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--bg-2); font: 600 10.5px/1.5 var(--mono); color: var(--fg-2); }
+
+.adv { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.adv summary { list-style: none; display: inline-flex; align-items: center; gap: 7px; min-height: 24px; cursor: pointer; font-weight: 600; border-radius: 6px; }
+.adv summary::-webkit-details-marker { display: none; }
+.adv summary::after { content: ""; order: 3; width: 6px; height: 6px; margin-left: 1px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.adv[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.adv summary:hover { color: var(--fg); }
+.adv-state { order: 2; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--brand-ink); background: color-mix(in oklab, var(--brand) 14%, transparent); }
+.adv-state:empty { display: none; }
+.adv-body { margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
+.adv-body p { margin: 0 0 8px; }
+.adv-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Three across in the popup; in a narrower panel the third wraps instead of cutting "30 seconds" short. */
+.adv-row label { display: grid; gap: 3px; flex: 1 1 92px; min-width: 0; font-weight: 600; color: var(--fg-2); }
+.adv-row select { appearance: none; min-width: 0; height: 32px; padding: 0 22px 0 8px; border: 1px solid var(--line-2); border-radius: 9px; cursor: pointer;
+  background: var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c84a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center / 11px; }
+
+/* Messages: always in the page (0 px when empty) so the first one is announced too; long unbroken text wraps. */
+.msg { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.msg:empty { margin: 0; }
+.msg.err { color: var(--err); }
+.msg.err::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+.msg.ok { color: var(--ok); }
+.msg .linkbtn { color: var(--brand-ink); text-decoration: underline; }
+
+.codes-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
+.codes-head .step-title, .codes-head .linkbtn { flex: none; margin: 0; }
+.linkbtn { min-height: 24px; padding: 0 2px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600; }
+.linkbtn:hover { color: var(--fg); text-decoration: underline; }
+#clear:hover { color: var(--err); }
+
+/* ---------- code list ---------- */
+/* The list takes the room left under the 600 px cap and scrolls (at least one card stays visible). It reaches into the
+   card's padding (negative margin, equal padding) so the scroll box does not cut the cards' shadows off square. */
+.tool > .list { flex: 0 1 auto; min-height: 0; }
+.tool > .list:not(:empty) { min-height: 112px; }
+.list { list-style: none; margin: -4px -10px -12px; padding: 4px 10px 12px; display: grid; grid-auto-rows: max-content; align-content: start; gap: 8px; overflow: auto; overscroll-behavior: contain;
+  scroll-padding-block: 16px; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--muted) 55%, transparent) transparent; }
+.list:empty { display: none; }
+/* More codes below: the last visible one fades out. */
+.list.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+
+/* ---------- code card (dark in both themes, like the site) ---------- */
+.display { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "who acts" "code side" "next side"; column-gap: 12px; align-items: center;
+  padding: 11px 12px 12px 14px; border-radius: 16px; color: #fff;
+  background: linear-gradient(135deg, var(--hero-2), var(--hero) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 14px 28px -18px color-mix(in oklab, var(--hero-2) 90%, transparent); }
+.display::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(70% 120% at 100% 0%, color-mix(in oklab, var(--c2) 40%, transparent), transparent 60%), radial-gradient(60% 120% at 0% 100%, color-mix(in oklab, var(--c3) 26%, transparent), transparent 60%); }
+.who { grid-area: who; display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 20px; font-size: 12px; color: rgb(255 255 255 / .68); white-space: nowrap; }
+.who .issuer { flex: 0 1 auto; min-width: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #fff; }
+.who .acct { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 7px; height: 7px; border-radius: 999px; background: #34d399; flex: none; box-shadow: 0 0 0 3px rgb(52 211 153 / .18); }
+.dot.idle { background: rgb(255 255 255 / .35); box-shadow: none; }
+.acts { grid-area: acts; justify-self: end; display: flex; gap: 2px; margin: -3px -6px -3px 0; }
+.cardbtn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 8px; background: none; color: rgb(255 255 255 / .6); cursor: pointer; }
+.cardbtn svg { width: 14px; height: 14px; }
+.cardbtn:hover, .cardbtn[aria-expanded="true"] { color: #fff; background: rgb(255 255 255 / .12); }
+.code { grid-area: code; display: block; justify-self: start; margin: 3px 0 2px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; text-align: left; color: #fff;
+  font: 600 31px/1.1 var(--mono); letter-spacing: .03em; word-spacing: -.3em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.display.d8 .code { font-size: 26px; }
+.display.low .code { color: #fcd34d; }
+.next { grid-area: next; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11.5px var(--mono); color: rgb(255 255 255 / .66); }
+.next b { color: rgb(255 255 255 / .9); font-weight: 600; word-spacing: -.3em; }
+.side { grid-area: side; display: flex; align-items: center; gap: 10px; }
+.cring { position: relative; width: 44px; height: 44px; flex: none; }
+.cring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; /* the glow must not be cut off square */ }
+.cring circle { fill: none; stroke-width: 3.5; }
+.cring .track { stroke: rgb(255 255 255 / .12); }
+.cring .bar { stroke: url(#g-ring); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 5px color-mix(in oklab, var(--c3) 70%, transparent)); }
+.display.low .cring .bar { stroke: #fbbf24; filter: drop-shadow(0 0 5px rgb(251 191 36 / .7)); }
+.num { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12.5px var(--mono); color: #fff; font-variant-numeric: tabular-nums; }
+.copy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 10px; cursor: pointer; color: #fff; font-size: 12.5px; font-weight: 600;
+  border: 1px solid rgb(255 255 255 / .18); background: rgb(255 255 255 / .08); transition: background-color .2s, border-color .2s; }
+.copy svg { width: 14px; height: 14px; }
+.copy:hover { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .3); }
+.copy.done { border-color: #34d399; color: #a7f3d0; }
+/* Empty state: the same card, dimmed, so nothing jumps when the first code arrives. */
+.display.empty .code { color: rgb(255 255 255 / .3); cursor: default; }
+.display.empty .num { color: rgb(255 255 255 / .35); }
+.display.empty .copy { opacity: .4; cursor: default; }
+/* Narrow panel (Firefox overflow menu): Copy shows only its icon so 6- and 8-digit codes stay on one line. */
+@media (max-width: 359px) {
+  .copy { width: 34px; padding: 0; }
+  .copy > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* A newly added code glows once (same number of shadows in every step, so it animates smoothly). */
+.display.fresh { animation: fresh 1.6s ease-out; }
+@keyframes fresh {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 0 0 0 transparent, 0 14px 28px -18px color-mix(in oklab, var(--hero-2) 90%, transparent); }
+  25% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3), 0 0 0 3px color-mix(in oklab, var(--c1) 60%, transparent), 0 14px 28px -18px color-mix(in oklab, var(--hero-2) 90%, transparent); }
+}
+
+/* ---------- locked codes ---------- */
+.tool.is-locked > :not(.lock) { display: none !important; }
+.lock { display: grid; justify-items: center; text-align: center; padding: 10px 2px 4px; }
+.lock-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #fff; background-image: linear-gradient(135deg, var(--btn-1), var(--btn-2));
+  box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--c1) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / .28); }
+.lock-ico svg { width: 24px; height: 24px; }
+.lock-title { margin: 12px 0 2px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.lock-help { margin: 0 0 12px; }
+.lock-form { width: 100%; }
+.lock-form input { font: 600 14px var(--sans); letter-spacing: .02em; }
+.lock-form:has(input[aria-invalid="true"]) { border-color: var(--err); }
+.lock .msg { width: 100%; text-align: left; }
+.lock #forgot { margin-top: 8px; }
+
+/* ---------- search ---------- */
+.search { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--well); }
+.search svg { width: 14px; height: 14px; color: var(--muted); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--fg); font-size: 12.5px; }
+.search input::placeholder { color: var(--muted); }
+.search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.list .none { padding: 14px 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- rename and move (a small dialog) ---------- */
+.dlg { width: min(340px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg);
+  box-shadow: 0 24px 48px -20px rgb(3 5 20 / .55); }
+@media (prefers-color-scheme: dark) { .dlg { background: var(--tool-bg); border-color: var(--line-2); } }
+.dlg::backdrop { background: rgb(5 7 25 / .55); }
+.dlg-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.dlg-fields { display: grid; gap: 10px; }
+.dlg-field { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.dlg-field input { min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--well); color: var(--fg); font-size: 13.5px; font-weight: 400; }
+.dlg-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--input-hero-line); }
+.dlg-move { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.dlg-pos { flex: 1; }
+.mv { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 9px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--fg); cursor: pointer; }
+.mv svg { width: 15px; height: 15px; }
+.mv:hover:not(:disabled) { border-color: var(--input-hero-line); color: var(--brand-ink); }
+.mv:disabled { opacity: .4; cursor: default; }
+.dlg-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.btn-ghost { height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 11px; background: none; color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-ghost:hover { border-color: var(--input-hero-line); color: var(--brand-ink); }
+/* Dragging a card to a new place */
+.display[draggable="true"] { cursor: grab; }
+.display.dragging { opacity: .45; }
+.display.drop-before { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 -3px 0 0 var(--c3); }
+.display.drop-after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 3px 0 0 var(--c3); }
+
+/* ---------- "keep these codes?" tip: in the footer, in place of the privacy line ---------- */
+.tip { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; font-size: 12px; color: var(--fg-2);
+  border: 1px solid color-mix(in oklab, var(--brand) 32%, var(--line)); background: color-mix(in oklab, var(--brand) 7%, var(--tool-bg)); }
+.tip > span { flex: 1; min-width: 0; }
+.btn-soft { flex: none; height: 28px; padding: 0 10px; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--brand-ink);
+  border: 1px solid color-mix(in oklab, var(--brand) 45%, transparent); background: color-mix(in oklab, var(--brand) 12%, var(--well)); }
+.btn-soft:hover { background: color-mix(in oklab, var(--brand) 20%, var(--well)); }
+.tip-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.tip-x svg { width: 14px; height: 14px; }
+.tip-x:hover { color: var(--fg); background: color-mix(in oklab, var(--muted) 16%, transparent); }
+
+/* ---------- footer ---------- */
+.foot { flex: none; padding: 15px 16px 14px; font-size: 11.5px; color: var(--muted); }
+.safe { display: flex; gap: 7px; margin: 0; line-height: 1.45; }
+.safe svg { width: 14px; height: 14px; margin-top: 1px; color: #10b981; }
+.links { display: flex; gap: 14px; margin-top: 8px; }
+.links a { font-weight: 600; text-decoration: none; border-radius: 4px; }
+.links a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .display.fresh, .tool::before { animation: none; }
+  .btn-primary, .btn-primary::after, .cring .bar, .seg button { transition: none; }
+}
+/* Windows high-contrast mode drops backgrounds and shadows: give controls and cards real borders. */
+@media (forced-colors: active) {
+  .btn-primary, .btn-soft, .btn-ghost, .copy, .cardbtn, .mv, .hero-btn, .tip-x, .seg button { border: 1px solid ButtonText; }
+  .dlg { border: 1px solid CanvasText; }
+  .seg button[aria-selected="true"] { border: 2px solid Highlight; }
+  .display { border: 1px solid CanvasText; }
+  .tool::before { display: none; }
+  .cring .bar { stroke: Highlight; }
+}

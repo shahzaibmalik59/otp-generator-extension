@@ -1,0 +1,34 @@
+/* Design tokens shared by the popup and the settings page: the otpgenerator.com Aurora palette and Geist fonts.
+   Light and dark follow the system setting. Fonts are bundled (no network). */
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root {
+  --c1: #6366f1; --c2: #a855f7; --c3: #06b6d4; --c4: #ec4899;
+  --brand: #6366f1; --brand-ink: #4338ca;
+  --hero: #050719; --hero-2: #0c1035; --hero-3: #151a4a;
+  --btn-1: #4f46e5; --btn-2: #7c3aed;
+  --bg: #ffffff; --bg-2: #f6f7fc; --surface: #ffffff;
+  --fg: #0a0e27; --fg-2: #2e3552; --muted: #5b6386;
+  --line: #e6e8f3; --line-2: #d4d8e8;
+  --tool-bg: #ffffff; --well: #ffffff; --input-hero-line: var(--brand); --seg-on: #ffffff;
+  --focus: var(--brand);
+  --err: #b91c1c; --ok: #047857;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #060818; --bg-2: #0b0f27; --surface: #10153a;
+    --fg: #eef0fb; --fg-2: #c8cde4; --muted: #9ba3c7;
+    --line: #262d58; --line-2: #343c70;
+    --brand-ink: #b4b6fb;
+    --tool-bg: #1d2253; --well: #070919; --input-hero-line: #a3a5f7; --seg-on: #2c3478;
+    --focus: #a5b4fc;
+    --err: #f87171; --ok: #34d399;
+    color-scheme: dark;
+  }
+}
+

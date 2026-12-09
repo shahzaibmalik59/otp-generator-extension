@@ -1,0 +1,9 @@
+node_modules/
+dist-extension/
+extension-build/
+extension/public/icons/
+extension/public/fonts/
+extension/public/THIRD_PARTY_NOTICES.txt
+test-results/
+*.log
+.DS_Store

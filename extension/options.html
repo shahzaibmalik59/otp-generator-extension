@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OTP Generator settings</title>
+  <link rel="stylesheet" href="./options.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <div class="top-in">
+      <a class="brand" href="https://otpgenerator.com/?utm_source=extension&amp;utm_medium=settings" target="_blank" rel="noopener">
+        <img src="./icons/logo.svg" width="28" height="28" alt="" />
+        <span><b>OTP</b>Generator</span>
+      </a>
+      <h1>Settings and backup</h1>
+      <p class="sub">Your codes stay on this computer. Nothing is uploaded or synced, and the extension makes no network requests.</p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="sec-unlock" aria-labelledby="h-unlock" hidden>
+      <h2 id="h-unlock">Unlock your codes</h2>
+      <p class="lead">Your codes are locked. Enter your password to change settings, back them up or import more.</p>
+      <form id="unlock-form" class="inline-form" novalidate>
+        <label class="field grow">Password <input id="unlock-pw" type="password" autocomplete="current-password" aria-describedby="msg-unlock" /></label>
+        <button class="btn-primary" type="submit">Unlock</button>
+      </form>
+      <p id="msg-unlock" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="sec-keep" aria-labelledby="h-keep">
+      <h2 id="h-keep">Keep your codes</h2>
+      <p class="lead">Choose how long the extension keeps your codes. Every choice keeps them on this computer only.</p>
+      <fieldset class="choices" id="keep-set">
+        <legend class="sr-only">Keep your codes</legend>
+        <label class="choice"><input type="radio" name="keep" value="session" />
+          <span><b>Until I quit the browser</b><small>Most private. Codes are kept in memory and forgotten when the browser closes.</small></span></label>
+        <label class="choice"><input type="radio" name="keep" value="device" />
+          <span><b>On this computer</b><small>Saved in this browser profile until you remove them. Never synced or uploaded.</small></span></label>
+        <label class="choice"><input type="radio" name="keep" value="locked" />
+          <span><b>On this computer, locked with a password</b><small>Encrypted with AES-256. You enter the password after the browser restarts, or when the codes have not been used for a while.</small></span></label>
+      </fieldset>
+
+      <form id="pw-new" class="panel" novalidate hidden>
+        <p class="note"><b>Choose a password.</b> There is no way to recover a forgotten password, so keep a backup file of your codes (see Backup below).</p>
+        <div class="row">
+          <label class="field">New password <input id="pw-new-1" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-keep" /></label>
+          <label class="field">Repeat it <input id="pw-new-2" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-keep" /></label>
+        </div>
+        <div class="btns"><button class="btn-primary" type="submit">Lock my codes</button><button class="btn" type="button" data-cancel>Cancel</button></div>
+      </form>
+
+      <form id="pw-off" class="panel" novalidate hidden>
+        <p class="note">Enter your current password to remove the lock. Your codes will then be saved without encryption.</p>
+        <label class="field">Current password <input id="pw-off-1" type="password" autocomplete="current-password" aria-describedby="msg-keep" /></label>
+        <div class="btns"><button class="btn-primary" type="submit">Remove the lock</button><button class="btn" type="button" data-cancel>Cancel</button></div>
+      </form>
+
+      <div id="lock-opts" class="panel" hidden>
+        <label class="field narrow">Lock again after
+          <select id="lock-after">
+            <option value="5">5 minutes without use</option>
+            <option value="15">15 minutes without use</option>
+            <option value="60">1 hour without use</option>
+            <option value="0">Only when the browser quits</option>
+          </select>
+        </label>
+        <div class="btns">
+          <button id="lock-now" class="btn" type="button">Lock now</button>
+          <button id="pw-change-open" class="btn" type="button" aria-expanded="false" aria-controls="pw-change">Change password</button>
+        </div>
+        <form id="pw-change" class="subpanel" novalidate hidden>
+          <label class="field">Current password <input id="pw-cur" type="password" autocomplete="current-password" aria-describedby="msg-keep" /></label>
+          <div class="row">
+            <label class="field">New password <input id="pw-chg-1" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-keep" /></label>
+            <label class="field">Repeat it <input id="pw-chg-2" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-keep" /></label>
+          </div>
+          <div class="btns"><button class="btn-primary" type="submit">Change password</button></div>
+        </form>
+      </div>
+      <p id="msg-keep" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="sec-backup" aria-labelledby="h-backup">
+      <h2 id="h-backup">Backup</h2>
+      <p class="lead">Save your codes to a file, or bring in codes from a backup or another authenticator app.</p>
+
+      <fieldset class="group" id="export-set">
+        <legend><h3>Save a backup file</h3></legend>
+        <div class="formats" role="radiogroup" aria-label="Backup type">
+          <label class="format"><input type="radio" name="fmt" value="enc" checked /><span><b>Encrypted file</b><small>Recommended. Needs a password to open.</small></span></label>
+          <label class="format"><input type="radio" name="fmt" value="plain" /><span><b>Unencrypted file</b><small>Opens without a password.</small></span></label>
+          <label class="format"><input type="radio" name="fmt" value="links" /><span><b>Links (.txt)</b><small>One otpauth:// link per line, for other apps.</small></span></label>
+        </div>
+        <div id="exp-pw" class="row">
+          <label class="field">Password for the file <input id="exp-pw-1" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-export" /></label>
+          <label class="field">Repeat it <input id="exp-pw-2" type="password" autocomplete="new-password" minlength="8" aria-describedby="msg-export" /></label>
+        </div>
+        <p id="exp-warn" class="warn" hidden>Anyone who gets this file can make your 2FA codes. Keep it somewhere safe, and delete it when you no longer need it.</p>
+        <div class="btns"><button id="export" class="btn-primary" type="button">Download backup</button></div>
+        <p id="msg-export" class="msg" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset class="group" id="import-set">
+        <legend><h3>Import codes</h3></legend>
+        <p class="note">Works with backups from this extension, unencrypted exports from Aegis, 2FAS, Bitwarden and andOTP, and lists of otpauth:// links. For Google Authenticator, open the extension and scan its “Transfer accounts” QR code.</p>
+        <div class="btns">
+          <label class="btn filebtn" for="import-file">Choose a file…</label>
+          <input id="import-file" class="sr-only" type="file" accept=".json,.txt,application/json,text/plain" />
+          <button id="paste-open" class="btn" type="button" aria-expanded="false" aria-controls="paste-panel">Paste links instead</button>
+        </div>
+        <div id="paste-panel" class="subpanel" hidden>
+          <label class="field">Links or keys, one per line <textarea id="import-text" spellcheck="false" autocomplete="off"></textarea></label>
+          <div class="btns"><button id="import-paste" class="btn-primary" type="button">Import</button></div>
+        </div>
+        <form id="imp-pw" class="subpanel" novalidate hidden>
+          <label class="field">This backup is encrypted. Its password: <input id="imp-pw-1" type="password" autocomplete="off" aria-describedby="msg-import" /></label>
+          <div class="btns"><button class="btn-primary" type="submit">Open the backup</button><button class="btn" type="button" data-cancel>Cancel</button></div>
+        </form>
+        <p id="msg-import" class="msg" role="status" aria-live="polite"></p>
+      </fieldset>
+    </section>
+
+    <section class="card danger" id="sec-erase" aria-labelledby="h-erase">
+      <h2 id="h-erase">Remove all codes</h2>
+      <p id="forgot-note" class="warn" hidden>Forgot your password? It can’t be recovered: the codes are encrypted with it. Remove all codes below, then add them again from a backup file or from each site’s 2FA settings.</p>
+      <p class="lead">Deletes every code this extension keeps on this computer, locked ones too. This can’t be undone.</p>
+      <div class="btns"><button id="erase" class="btn-danger" type="button">Remove all codes</button></div>
+      <p id="msg-erase" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="about"><span id="version"></span> · No ads, no tracking, no network requests ·
+      <a href="https://otpgenerator.com/privacy-policy/?utm_source=extension&amp;utm_medium=settings" target="_blank" rel="noopener">Privacy</a> ·
+      <a href="https://otpgenerator.com/contact/?utm_source=extension&amp;utm_medium=settings" target="_blank" rel="noopener">Help</a></p>
+  </main>
+  <script type="module" src="./options.ts"></script>
+</body>
+</html>

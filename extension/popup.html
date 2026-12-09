@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OTP Generator</title>
+  <link rel="stylesheet" href="./popup.css" />
+</head>
+<body>
+  <!-- Shared gradient for every countdown ring -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs><linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1" /><stop offset=".55" stop-color="#a855f7" /><stop offset="1" stop-color="#06b6d4" /></linearGradient></defs>
+  </svg>
+
+  <header class="hero">
+    <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <div class="hero-row">
+      <a class="brand" href="https://otpgenerator.com/?utm_source=extension&amp;utm_medium=popup" target="_blank" rel="noopener" title="Open otpgenerator.com">
+        <img src="./icons/logo.svg" width="26" height="26" alt="" />
+        <span><b>OTP</b>Generator</span>
+      </a>
+      <div class="hero-acts">
+        <span class="badge" title="Codes are calculated in this browser. Nothing is uploaded.">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4" /><rect x="4" y="11" width="16" height="10" rx="2" /></svg>
+          Free · Private
+        </span>
+        <button id="open-settings" class="hero-btn" type="button" title="Settings and backup" aria-label="Settings and backup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.6a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.6a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2Z" /><circle cx="12" cy="12" r="3" /></svg>
+        </button>
+      </div>
+    </div>
+    <h1 class="tagline">Your 2FA code from a secret key or QR code</h1>
+  </header>
+
+  <main class="tool" id="tool">
+    <section id="lock" class="lock" aria-labelledby="lock-title" hidden>
+      <span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><path d="M12 15v2" /></svg></span>
+      <h2 id="lock-title" class="lock-title">Your codes are locked</h2>
+      <p class="help lock-help">Enter the password you chose in Settings to see them.</p>
+      <form id="unlock-form" class="input-hero lock-form" novalidate>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5" /></svg>
+        <input id="unlock-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" aria-describedby="msg-lock" />
+        <button id="unlock-btn" class="btn-primary small" type="submit">Unlock</button>
+      </form>
+      <p id="msg-lock" class="msg" role="status" aria-live="polite"></p>
+      <button id="forgot" type="button" class="linkbtn">Forgot the password?</button>
+    </section>
+
+    <div class="seg" role="tablist" aria-label="How to add a code">
+      <button id="tab-scan" role="tab" aria-selected="true" aria-controls="panel-scan" tabindex="0" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><rect x="7" y="7" width="4" height="4" /><rect x="13" y="7" width="4" height="4" /><rect x="7" y="13" width="4" height="4" /><path d="M13 13h4v4" /></svg>
+        Scan QR
+      </button>
+      <button id="tab-key" role="tab" aria-selected="false" aria-controls="panel-key" tabindex="-1" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5" /></svg>
+        Paste key
+      </button>
+    </div>
+
+    <section id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" class="panel">
+      <p class="step-title"><span class="step" aria-hidden="true">1</span>Open the page with the 2FA QR code</p>
+      <button id="scan" class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
+        <span>Scan QR code on this page</span>
+      </button>
+      <p id="msg-scan" class="msg" role="status" aria-live="polite"></p>
+      <p class="help">Only have a picture of the QR code? Copy it and press <kbd class="mod">Ctrl</kbd>+<kbd>V</kbd> here.</p>
+    </section>
+
+    <section id="panel-key" role="tabpanel" aria-labelledby="tab-key" class="panel" hidden>
+      <label class="step-title" for="key"><span class="step" aria-hidden="true">1</span>Paste your 2FA secret key</label>
+      <div class="input-hero">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2.5 2.5" /></svg>
+        <input id="key" type="text" placeholder="e.g. JBSW Y3DP EHPK 3PXP" autocomplete="off" spellcheck="false" aria-describedby="msg-key key-help" />
+        <button id="go" class="btn-primary small" type="button">Get code</button>
+      </div>
+      <p id="msg-key" class="msg" role="status" aria-live="polite"></p>
+      <p id="key-help" class="help">Look under “Can’t scan the QR code?” on the 2FA setup page.</p>
+      <details class="adv" id="adv">
+        <summary>Advanced settings <span id="adv-state" class="adv-state"></span></summary>
+        <div class="adv-body">
+          <p>Only change these if the site tells you to.</p>
+          <div class="adv-row">
+            <label>Digits <select id="digits"><option value="6">6</option><option value="8">8</option></select></label>
+            <label>New code every <select id="period"><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+            <label>Algorithm <select id="algo"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option></select></label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="codes-head">
+      <h2 class="step-title"><span class="step" aria-hidden="true">2</span><span id="codes-label">Your code</span></h2>
+      <div id="search-box" class="search" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id="search" type="search" placeholder="Search" aria-label="Search your codes" autocomplete="off" spellcheck="false" />
+      </div>
+      <button id="clear" type="button" class="linkbtn" hidden>Clear all</button>
+    </div>
+    <p id="msg-list" class="msg" role="status" aria-live="polite"></p>
+    <ul id="list" class="list" aria-label="Your codes"></ul>
+    <div id="empty" class="display empty" aria-hidden="true">
+      <div class="who"><span class="dot idle"></span><span>Waiting for a key or QR code</span></div>
+      <span class="code">––– –––</span>
+      <div class="side">
+        <div class="cring"><svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18" /></svg><span class="num">30</span></div>
+        <span class="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg><span>Copy</span></span>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="edit-dlg" class="dlg" aria-labelledby="ed-title">
+    <form id="ed-form" novalidate>
+      <h2 id="ed-title" class="dlg-title">Rename or move</h2>
+      <div class="dlg-fields">
+        <label class="dlg-field">Service <input id="ed-issuer" type="text" maxlength="120" autocomplete="off" spellcheck="false" /></label>
+        <label class="dlg-field">Account <input id="ed-acct" type="text" maxlength="120" autocomplete="off" spellcheck="false" /></label>
+      </div>
+      <div class="dlg-move">
+        <span id="ed-pos" class="dlg-pos" aria-live="polite"></span>
+        <button id="ed-up" class="mv" type="button" aria-label="Move up" title="Move up (Alt+↑ in the list)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
+        <button id="ed-down" class="mv" type="button" aria-label="Move down" title="Move down (Alt+↓ in the list)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button>
+      </div>
+      <div class="dlg-acts">
+        <button id="ed-cancel" class="btn-ghost" type="button">Cancel</button>
+        <button class="btn-primary small" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    <div id="keep-tip" class="tip" hidden>
+      <span id="keep-tip-text">Forgotten when the browser quits.</span>
+      <button id="keep-device" class="btn-soft" type="button" aria-label="Keep them on this computer" title="Keep them on this computer">Keep them</button>
+      <button id="keep-later" class="tip-x" type="button" aria-label="Not now" title="Not now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    </div>
+    <p class="safe" id="safe" title="Codes are calculated in this browser. Keys are never sent anywhere and are forgotten when you quit the browser."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4" /><rect x="4" y="11" width="16" height="10" rx="2" /></svg><span id="safe-text">Keys stay in this browser until you quit it.</span></p>
+    <nav class="links" aria-label="otpgenerator.com">
+      <a href="https://otpgenerator.com/bulk-2fa-code-generator/?utm_source=extension&amp;utm_medium=popup" target="_blank" rel="noopener">Bulk codes</a>
+      <a href="https://otpgenerator.com/guides/?utm_source=extension&amp;utm_medium=popup" target="_blank" rel="noopener">Guides</a>
+      <a href="https://otpgenerator.com/?utm_source=extension&amp;utm_medium=popup" target="_blank" rel="noopener">otpgenerator.com</a>
+    </nav>
+  </footer>
+
+  <!-- Spoken by screen readers only; on screen the change itself shows (new code card, "Copied" on the button). -->
+  <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  <script type="module" src="./popup.ts"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "otp-generator-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser extension that shows 2FA (TOTP/HOTP) codes from a secret key or the QR code on your screen. No network requests.",
+  "homepage": "https://otpgenerator.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahzaibmalik59/otp-generator-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shahzaibmalik59/otp-generator-extension/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-extension.mjs",
+    "build:ext": "node scripts/build-extension.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "geist": "1.9.2",
+    "jsqr": "1.4.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
