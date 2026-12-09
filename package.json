@@ -16,6 +16,7 @@
   "scripts": {
     "build": "node scripts/build-extension.mjs",
     "build:ext": "node scripts/build-extension.mjs",
+    "verify": "node scripts/verify-build.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

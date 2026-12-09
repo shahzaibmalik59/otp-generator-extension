@@ -16,6 +16,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: The build must equal the published store package
+        run: npm run verify
       - uses: actions/upload-artifact@v4
         with:
           name: store-packages

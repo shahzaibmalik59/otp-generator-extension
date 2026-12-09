@@ -49,16 +49,19 @@ into a blob inside the browser; it does not use the network.
 
 ## Check that the store version is this code
 
-The build is reproducible: the files it writes are the files in the version 1.0.0 package in the Chrome Web Store.
+The build is reproducible: it writes exactly the files of the package uploaded to the Chrome Web Store. Their SHA-256
+hashes are in [checksums](checksums), and [CI](.github/workflows/ci.yml) compares them with a fresh build on every push. To
+check it yourself:
 
 ```bash
 npm ci
 npm run build
+npm run verify
 ```
 
-Compare `dist-extension/chrome/` with the installed extension. Its folder is `Extensions/jhcdeolppbenjgaodlfjajclglodhbcf/`
-inside the *Profile Path* shown on `chrome://version`. Chrome adds a `_metadata` folder, and the store can add fields such
-as `update_url` to `manifest.json`; the code, pages, icons and fonts are the same.
+To check the copy you have installed, compare its files with the same list. The folder is
+`Extensions/jhcdeolppbenjgaodlfjajclglodhbcf/` inside the *Profile Path* shown on `chrome://version`. Chrome adds a
+`_metadata` folder, and the store can add fields such as `update_url` to `manifest.json`.
 
 ## Build and test
 
